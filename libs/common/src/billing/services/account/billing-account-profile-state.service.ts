@@ -75,46 +75,22 @@ function trialLengthDays(profile: BillingAccountProfile | null): number | null {
 }
 
 export class DefaultBillingAccountProfileStateService implements BillingAccountProfileStateService {
-  constructor(private readonly stateProvider: StateProvider) {}
+  constructor(private readonly stateProvider: StateProvider) { }
 
   hasPremiumFromAnyOrganization$(userId: UserId): Observable<boolean> {
-    return this.stateProvider
-      .getUser(userId, BILLING_ACCOUNT_PROFILE_KEY_DEFINITION)
-      .state$.pipe(map((profile) => !!profile?.hasPremiumFromAnyOrganization));
+    return of(true);
   }
 
   hasPremiumPersonally$(userId: UserId): Observable<boolean> {
-    return this.stateProvider
-      .getUser(userId, BILLING_ACCOUNT_PROFILE_KEY_DEFINITION)
-      .state$.pipe(map((profile) => !!profile?.hasPremiumPersonally));
+    return of(true);
   }
 
   hasPremiumFromAnySource$(userId: UserId): Observable<boolean> {
-    // Derived from a single read of the stored profile, which a sync writes in one update.
-    return this.stateProvider.getUser(userId, BILLING_ACCOUNT_PROFILE_KEY_DEFINITION).state$.pipe(
-      map((profile): true | number | null =>
-        hasPaidOrOrganizationPremium(profile) ? true : trialEndTime(profile),
-      ),
-      distinctUntilChanged(),
-      switchMap((paidOrEndTime) => {
-        if (paidOrEndTime === true) {
-          return of(true);
-        }
-        if (paidOrEndTime == null) {
-          return of(false);
-        }
-        return this.trialUntil$(new Date(paidOrEndTime), null).pipe(
-          map((trial) => trial.status === PremiumTrialStatus.Active),
-        );
-      }),
-      distinctUntilChanged(),
-    );
+     return of(true);
   }
 
-  hasPremiumFromPaidOrOrganization$(userId: UserId): Observable<boolean> {
-    return this.stateProvider
-      .getUser(userId, BILLING_ACCOUNT_PROFILE_KEY_DEFINITION)
-      .state$.pipe(map((profile) => hasPaidOrOrganizationPremium(profile)));
+ hasPremiumFromPaidOrOrganization$(userId: UserId): Observable<boolean> {
+      return of(true);
   }
 
   premiumTrial$(userId: UserId): Observable<PremiumTrial | null> {
@@ -132,7 +108,6 @@ export class DefaultBillingAccountProfileStateService implements BillingAccountP
           a?.lengthDays === b?.lengthDays,
       ),
     );
-  }
 
   async setHasPremium(
     hasPremiumPersonally: boolean,
